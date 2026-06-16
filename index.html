@@ -12,7 +12,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
-
+  
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -335,6 +335,49 @@
       .nav-links { gap: 1rem; }
     }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    /* ── ANIMATIONS ── */
+
+/* Fade + slide up — starting state */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+
+/* When the element becomes visible, animate to final state */
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Stagger delay for project cards so they animate one after another */
+.reveal:nth-child(1) { transition-delay: 0s; }
+.reveal:nth-child(2) { transition-delay: 0.1s; }
+.reveal:nth-child(3) { transition-delay: 0.2s; }
+.reveal:nth-child(4) { transition-delay: 0.3s; }
+
+/* Skill list hover effect */
+.skill-list li {
+  transition: color 0.18s, transform 0.18s;
+}
+.skill-list li:hover {
+  color: var(--ink);
+  transform: translateX(4px); /* nudges right on hover */
+}
+
+/* Project card lift on hover */
+.project-card {
+  transition: border-color 0.18s, background 0.18s, transform 0.2s, box-shadow 0.2s;
+}
+.project-card:hover {
+  transform: translateY(-3px); /* lifts up slightly */
+  box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+}
+
+/* Smooth theme transition — extend to more properties */
+body {
+  transition: background 0.35s ease, color 0.35s ease;
+}
   </style>
 </head>
 
@@ -560,6 +603,26 @@
       btn.textContent = isDark ? '☀️' : '🌙';
       localStorage.setItem('theme', isDark ? 'dark' : 'light');
     });
+    // ── SCROLL REVEAL ──
+// IntersectionObserver watches elements and fires when they enter the viewport
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      // Element is now visible — add the class that triggers the animation
+      entry.target.classList.add('visible');
+      // Stop watching once it's animated — no need to re-trigger
+      observer.unobserve(entry.target);
+    }
+  });
+}, {
+  threshold: 0.12  // trigger when 12% of the element is visible
+});
+
+// Add the reveal class to everything you want to animate
+document.querySelectorAll('.project-card, .section-title, .section-label, .about-text p, .fact-row, .skill-list li, .contact-copy, .contact-links').forEach(el => {
+  el.classList.add('reveal');  // sets starting state (invisible)
+  observer.observe(el);        // starts watching it
+});
   </script>
 
 </body>
